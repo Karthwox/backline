@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tide_bass",
+      "front_man": "tide",
+      "aliases": [
+        "tide_bass",
+        "tide"
+      ],
+      "url": "tide_bass"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

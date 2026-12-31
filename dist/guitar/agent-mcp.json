@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "cinder_guitar",
+  "front_man": "cinder",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

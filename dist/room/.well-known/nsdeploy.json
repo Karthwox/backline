@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "backline_room",
+      "front_man": "band_leader",
+      "aliases": [
+        "backline_room",
+        "band_leader"
+      ],
+      "url": "backline_room"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

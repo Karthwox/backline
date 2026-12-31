@@ -1,0 +1,16 @@
+# The small server that hosts musicians people create in Backline. See server/README.md.
+name = "backline-musicians"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "../online/musicians"
+binding = "ASSETS"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "MUSICIANS"
+id = "51e260906fb847bd86d63d39de492e2e"
+
+[vars]
+ROOM = "https://backline-band.pages.dev/"

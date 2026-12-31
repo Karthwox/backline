@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "zznewcomer_drums"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

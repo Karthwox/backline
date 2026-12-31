@@ -1,0 +1,1 @@
+{ "room": "http://127.0.0.1:8080", "mako": "http://localhost:8081", "rook": "http://localhost:8082", "juniper": "http://localhost:8083", "cinder": "http://localhost:8084", "wren": "http://localhost:8085" }

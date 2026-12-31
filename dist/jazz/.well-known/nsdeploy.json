@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "juniper_drums",
+      "front_man": "juniper",
+      "aliases": [
+        "juniper_drums",
+        "juniper"
+      ],
+      "url": "juniper_drums"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

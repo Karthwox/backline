@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "juniper_drums",
+  "front_man": "juniper",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

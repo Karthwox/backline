@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "rook_drums",
+      "front_man": "rook",
+      "aliases": [
+        "rook_drums",
+        "rook"
+      ],
+      "url": "rook_drums"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

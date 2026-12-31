@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "mako_bass",
+      "front_man": "mako",
+      "aliases": [
+        "mako_bass",
+        "mako"
+      ],
+      "url": "mako_bass"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

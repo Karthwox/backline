@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "networks": {
+    "backline_room": {
+      "drums_seat": "http://localhost:8082/rook_drums",
+      "bass_seat": "http://localhost:8081/mako_bass",
+      "guitar_seat": "http://localhost:8084/cinder_guitar",
+      "keys_seat": "http://localhost:8085/wren_keys"
+    }
+  }
+}

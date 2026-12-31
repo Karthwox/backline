@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Hosted musicians</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:#17132a;background:#e7e4f1}input,button{font:inherit;padding:10px 16px;border:0;border-radius:10px}button{background:#17132a;color:#fff;cursor:pointer}li{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #17132a33}li a{color:inherit;font-weight:600;flex:1}ul{list-style:none;padding:0}</style></head>
+<body><h1>Hosted musicians</h1><form id="f"><label>Admin key <input id="k" type="password" required autocomplete="off"></label> <button>Show</button></form><p id="s" role="status"></p><ul id="l"></ul>
+<script>
+const $ = (i) => document.getElementById(i), call = async (p, method = "GET") => { const r = await fetch("/api/musicians" + p, { method, headers: { "x-admin-key": $("k").value } }), d = await r.json(); if (!r.ok) throw new Error(d.reason); return d; };
+async function show() { try { const l = await call(""); $("s").textContent = l.length + (l.length === 1 ? " musician" : " musicians"); $("l").replaceChildren(...l.map((m) => { const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("button"); a.href = "/" + m.key + "/"; a.target = "_blank"; a.textContent = m.name + ", " + m.role + " (/" + m.key + ")"; b.textContent = "Delete"; b.onclick = async () => { if (!confirm("Delete " + m.name + "? This can't be undone.")) return; try { await call("/" + m.key, "DELETE"); li.remove(); } catch (e) { $("s").textContent = e.message; } }; li.append(a, b); return li; })); } catch (e) { $("s").textContent = e.message; } }
+$("f").onsubmit = (e) => { e.preventDefault(); show(); };
+</script></body></html>

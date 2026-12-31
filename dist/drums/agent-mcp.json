@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "rook_drums",
+  "front_man": "rook",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

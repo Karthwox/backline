@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "zznewcomer_drums",
+      "front_man": "zznewcomer",
+      "aliases": [
+        "zznewcomer_drums",
+        "zznewcomer"
+      ],
+      "url": "zznewcomer_drums"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

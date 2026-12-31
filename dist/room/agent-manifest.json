@@ -1,0 +1,97 @@
+{
+  "brand": "Backline",
+  "networks": [
+    {
+      "name": "backline_room",
+      "front_man": "band_leader",
+      "hocon": "./backline_room.network.json",
+      "description": "A band to play along with. Describe a song, and the band leader invites musicians from other websites to play it and leaves your part to you.",
+      "tags": [
+        "music",
+        "band",
+        "agentic-website"
+      ],
+      "sample_queries": [
+        "Write something dark and heavy in drop D.",
+        "Make it happy and fast, like a summer drive.",
+        "I'm learning bass. Repeat the riff slowly.",
+        "Rehearse the song.",
+        "Swap in Juniper, the jazz drummer.",
+        "Does the band sound tight? Fix the weakest part.",
+        "Write the lyrics too."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081",
+    "http://localhost:8082",
+    "http://localhost:8083",
+    "http://localhost:8084",
+    "http://localhost:8085"
+  ],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "The visitor can link any musician's website into a seat. Every call still needs their yes, and every part is checked before it plays."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "backline_room",
+    "front_man": "band_leader",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4f91"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "backline_room",
+        "front_man": "band_leader",
+        "aliases": [
+          "backline_room",
+          "band_leader"
+        ],
+        "url": "backline_room"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_lineup",
+      "set_seat",
+      "plan_song",
+      "draft_musician",
+      "start_rehearsal",
+      "read_song",
+      "add_parts",
+      "change_song",
+      "check_groove",
+      "control_playback",
+      "practise",
+      "publish_song"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+# Someone asks for a place on the public list by opening an issue. When the owner of this repository adds the label "approved",
+# the musician's address goes into musicians.json and the issue closes. Only people with access to the repository can add labels.
+name: Add a musician to the public list
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+concurrency: public-list
+jobs:
+  list:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/list-musician.mjs
+        env:
+          REQUEST: ${{ github.event.issue.body }}
+      - run: |
+          git config user.name "Backline list"
+          git config user.email "actions@users.noreply.github.com"
+          git add musicians.json
+          git diff --cached --quiet || (git commit -m "List a musician (#$NUMBER)" && git push)
+          gh issue close "$NUMBER" --comment "They're on the public list now. It can take a few minutes to show."
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}

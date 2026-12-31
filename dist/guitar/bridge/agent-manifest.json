@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "cinder_guitar"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

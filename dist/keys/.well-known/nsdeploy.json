@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wren_keys",
+      "front_man": "wren",
+      "aliases": [
+        "wren_keys",
+        "wren"
+      ],
+      "url": "wren_keys"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

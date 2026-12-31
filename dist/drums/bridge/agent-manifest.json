@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "rook_drums"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tide, bass</title>
+<meta name="description" content="Tide plays bass. An agent other bands can link.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&display=swap"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="assistant.css">
+<script type="module" src="js/page.js"></script><script type="module" src="site.js"></script></head>
+<body><main>
+<header><h1 id="name">Tide</h1><p class="line" id="line">Slow water, deep bass.</p><div class="row"><button id="hear">Hear me play</button><button id="new">Make a new showcase</button></div><p id="piece"></p><p id="say" aria-live="polite"></p></header>
+<section class="facts"><div><h2>What I play</h2><p>Bass. Finger for warm, pick for bright, growl for heavy, synth for electronic.</p></div><div><h2>My taste</h2><p id="likes"></p><p id="wont"></p></div><div><h2>My terms</h2><p id="terms"></p></div><div><h2>Put me in your band</h2><p>Paste this address into any band that takes guests: <code>http://localhost:8086/</code></p></div></section>
+<details class="edit"><summary>Edit this musician</summary><p>If this is your musician, this is where you decide who they are. Their agent plays by what you write here.</p><form id="edit">
+<label>Name<input name="name" maxlength="24" required></label><label>One line about them<input name="line" maxlength="80"></label>
+<label class="wide">How they play<textarea name="style" maxlength="600" rows="4"></textarea></label><label>They like<input name="likes" maxlength="140"></label><label>They won't<input name="wont" maxlength="140"></label>
+<label>Usual sound<select name="sound"></select></label><label>Credit as<input name="credit" maxlength="40"></label><label>Brightness<input name="bright" type="range" min="0" max="10"></label><label>Room<input name="room" type="range" min="0" max="10"></label>
+<label class="check"><input name="adverts" type="checkbox"> Can be used in adverts</label><div class="wide row"><button>Save</button><p id="saved" role="status"></p></div></form></details>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading"><h2 id="assistant-heading">Give Tide a job</h2><p>Ask for a showcase, or a part for the demo song. It plays right here.</p><p class="assistant-note">Your messages go to the AI provider you choose in the settings below.</p><p id="assistant-status" role="status">Connecting. If this stays, the agent couldn't load, but you can still hear me play.</p>
+<div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></section>
+</main></body></html>
