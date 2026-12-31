@@ -111,10 +111,23 @@ export async function renderStem(song, part, i) {
 }
 
 // Plays rendered songs. A new version of the song takes over on the next bar.
+// ---- Sound on phones ----
+// Phones only let a page make sound after a tap, and they can take it away again after a call or a locked screen. So the page has one
+// sound output for everything, and every tap wakes it.
+let out = null, hush = null;
+const wake = () => { if (out && out.state !== "running" && out.state !== "closed") out.resume().catch(() => {}); };
+const output = () => { if (!out || out.state === "closed") out = new (window.AudioContext || window.webkitAudioContext)(); return out; };
+// An iPhone on silent mutes web pages, but not music or video. This says that a song is music. Older iPhones only believe it while a sound
+// file plays, so they get a silent one.
+const old = () => !navigator.audioSession && /iP(hone|ad|od)/.test(navigator.userAgent);
+const loud = () => { try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch {} };
+function silence() { const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (at, x) => [...x].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0))); t(0, "RIFF"); b.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, "data"); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); const a = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); a.loop = true; a.setAttribute("playsinline", ""); return a; }
+for (const on of ["touchend", "click", "keydown"]) addEventListener(on, () => { output(); wake(); if (old()) { hush ||= silence(); if (hush.paused) hush.play().catch(() => {}); } }, { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) hush?.pause(); else wake(); });
 export class Player {
   constructor(onBar = () => {}) { this.onBar = onBar; this.vol = {}; this.src = []; this.take = null; this.playing = false; }
   open() {
-    if (this.ctx) return; const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)()), g = c.createDynamicsCompressor(), l = c.createDynamicsCompressor(), s = c.createWaveShaper(), k = new Float32Array(4097), pre = c.createGain(), post = c.createGain();
+    if (this.ctx) return; const c = (this.ctx = output()), g = c.createDynamicsCompressor(), l = c.createDynamicsCompressor(), s = c.createWaveShaper(), k = new Float32Array(4097), pre = c.createGain(), post = c.createGain();
     for (let i = 0; i < 4097; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); k[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.17 * Math.tanh((a - 0.8) / 0.17)); }
     s.curve = k; pre.gain.value = 0.95; post.gain.value = 0.38; g.threshold.value = -14; g.ratio.value = 2; g.attack.value = 0.02; g.release.value = 0.15; l.threshold.value = -4; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.08; pre.connect(g).connect(l).connect(post).connect(s).connect(c.destination);
     // Each musician has a small mixing desk: bass, mids, treble and a shared room. These move while the song plays.
@@ -143,7 +156,7 @@ export class Player {
       for (const r in stems) { const b = stems[r][i]; if (!b) continue; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), lvl = this.ctx.createGain(); s.buffer = b; lvl.gain.value = gain[r]; s.connect(lvl).connect(g).connect(this.vol[r]); s.start(Math.max(when, now), off); this.src.push({ s, g }); s.onended = () => { this.src = this.src.filter((x) => x.s !== s); }; }
       this.cursor += song.sections[i].bars - (pos - start); }
   }
-  play(bar = this.at || 0) { if (!this.take) return; this.onplay?.(); this.open(); this.ctx.resume(); this.playing = true; const b = this.wrap(bar), t = this.ctx.currentTime + 0.08, wait = this.countIn ? this.bar() : 0, silent = this.ticking; this._run(b, t + wait); if (wait) { this.from = b; for (let i = 0; i < 4 && !silent; i++) this.click(t + (i * wait) / 4, i === 0); } clearInterval(this.timer); this.timer = setInterval(() => this._fill(), 250); this.onBar(this.take.song, 0); }
+  play(bar = this.at || 0) { if (!this.take) return; this.onplay?.(); this.open(); loud(); this.ctx.resume(); this.playing = true; const b = this.wrap(bar), t = this.ctx.currentTime + 0.08, wait = this.countIn ? this.bar() : 0, silent = this.ticking; this._run(b, t + wait); if (wait) { this.from = b; for (let i = 0; i < 4 && !silent; i++) this.click(t + (i * wait) / 4, i === 0); } clearInterval(this.timer); this.timer = setInterval(() => this._fill(), 250); this.onBar(this.take.song, 0); }
   pause() { if (!this.playing) return; this.at = Math.floor(this.position()); this.playing = false; clearInterval(this.timer); this._stop(this.ctx.currentTime); }
   load(take) {
     const old = this.take; if (!this.playing) { this.take = take; this.at = Math.min(this.at || 0, take.song.sections.reduce((a, s) => a + s.bars, 0) - 1); if (old?.song.id !== take.song.id) this.at = 0; this.onBar(take.song, 0); return; }
@@ -153,7 +166,7 @@ export class Player {
   tone(r, t = {}, sound) { this.open(); const d = this.desk[r], at = this.ctx.currentTime, k = (x) => Math.max(0, Math.min(10, Number(x ?? 5))) - 5, wet = { drums: KIT[sound]?.room ?? 0.2, bass: 0.03, guitar: sound === "clean" ? 0.22 : 0.07, keys: 0.3 }[r]; d.bass.gain.setTargetAtTime(k(t.bass) * 2, at, 0.03); d.mids.gain.setTargetAtTime(k(t.mids) * 1.8, at, 0.03); d.treble.gain.setTargetAtTime(k(t.treble) * 2, at, 0.03); d.room.gain.setTargetAtTime(wet * (k(t.room) + 5 <= 5 ? (k(t.room) + 5) / 5 : 1 + k(t.room) * 0.7) * (r === "bass" && k(t.room) <= 0 ? 0 : 1), at, 0.03); }
   // A click on every beat, louder on the first. It follows the song, and runs alone when the band is stopped.
   metronome(on, bpm) {
-    this.bpm = bpm; if (on === this.ticking) return; this.ticking = on; clearInterval(this.beat); if (!on) return; this.open(); this.ctx.resume(); let last = -1, free = this.ctx.currentTime + 0.06;
+    this.bpm = bpm; if (on === this.ticking) return; this.ticking = on; clearInterval(this.beat); if (!on) return; this.open(); loud(); this.ctx.resume(); let last = -1, free = this.ctx.currentTime + 0.06;
     let was = this.playing; this.beat = setInterval(() => { const now = this.ctx.currentTime, d = this.playing && this.take ? this.bar() / 4 : 60 / this.bpm; if (was && !this.playing) free = last + d; was = this.playing; const t0 = this.playing ? this.zero : free; for (let k = Math.max(this.playing ? -Infinity : 0, Math.ceil((Math.max(now, last + d * 0.6) - t0) / d)); t0 + k * d < now + 0.2; k++) { const t = t0 + k * d; if (t < now - 0.01) continue; this.click(t, ((k % 4) + 4) % 4 === 0, true); last = t; if (!this.playing && k > 400) { free = t; break; } } }, 40);
   }
   level(r, v) { this.open(); this.vol[r].gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
