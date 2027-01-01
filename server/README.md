@@ -23,7 +23,8 @@ Back in this folder:
 - One visitor can make 6 musicians an hour and 15 a day, and 150 can be made a day in all, which stays inside the free plan.
 - Musicians can only be made from the room in `ROOM`.
 - `/admin` lists every musician and can delete them, with the admin key.
-- The owner of a musician can delete them from the musician's page, with the private edit link.
+- The owner of a musician can delete them from Backline's home page or the musician's own page, with the private edit link.
+- A deleted musician leaves a note with their name. Their address answers "deleted" from then on and is never given to anyone else, so old songs don't credit someone new.
 - If the server is down, Backline offers the website as a download instead.
 
 ## The public list

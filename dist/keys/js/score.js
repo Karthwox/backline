@@ -29,6 +29,10 @@ export function chord(name) {
 const grid = (s, ok, n = STEPS) => { const t = String(s ?? "").replace(/[|\s]/g, "").split("").map((c) => (ok.includes(c) ? c : ".")); while (t.length < n) t.push("."); return t.slice(0, n).join(""); };
 
 // ---- The plan: what the band leader decides ----
+// Who the leader picked for a song, and why.
+const castOf = (l) => (Array.isArray(l) ? l : []).slice(0, 4).map((n) => ({ who: text(n?.who, 24), why: text(n?.why, 70) })).filter((n) => n.who && n.why);
+// A volume knob from 0 to 10: silent, as the band mixed it at 5, and a good deal louder at 10.
+export const loudness = (v = 5) => (v <= 5 ? (v / 5) ** 1.6 : 1 + ((v - 5) / 5) * 0.9);
 export function makeSong(p, id) {
   if (!p || !Array.isArray(p.sections) || !p.sections.length) return no("Give at least one section.");
   if (!(p.key in PC)) return no("key must be a note name such as D or F#.");
@@ -40,7 +44,7 @@ export function makeSong(p, id) {
     let groove = grid(s.groove, "xX"); if (!/x/i.test(groove)) groove = "x...x...x...x...";
     sections.push({ name, bars: +s.bars === 8 ? 8 : 4, energy: clamp(s.energy, 0, 1, 0.6), chords: chords.map((c) => c.name), groove, ...(INTO.includes(s.into) ? { into: s.into } : {}) });
   }
-  return { ok: true, song: { id, title: text(p.title, 40) || "Untitled", key: p.key, mode: text(p.mode, 12) || "minor", tempo: Math.round(clamp(p.tempo, 60, 200, 110)), feel: p.feel === "swing" ? "swing" : "straight", theme: THEMES.includes(p.theme) ? p.theme : "ocean", brief: text(p.brief, 200), ...(Object.hasOwn(TUNINGS, p.tuning) ? { tuning: p.tuning } : {}), ...(readLook(p.look) ? { look: readLook(p.look) } : {}), nods: (Array.isArray(p.nods) ? p.nods : []).slice(0, 4).map((n) => ({ who: text(n?.who, 24), how: text(n?.how, 120) })).filter((n) => n.who && n.how), sections, parts: {} } };
+  return { ok: true, song: { id, title: text(p.title, 40) || "Untitled", key: p.key, mode: text(p.mode, 12) || "minor", tempo: Math.round(clamp(p.tempo, 40, 200, 110)), ...(p.home >= 40 && p.home <= 200 ? { home: Math.round(p.home) } : {}), feel: p.feel === "swing" ? "swing" : "straight", theme: THEMES.includes(p.theme) ? p.theme : "ocean", brief: text(p.brief, 200), ...(Object.hasOwn(TUNINGS, p.tuning) ? { tuning: p.tuning } : {}), ...(readLook(p.look) ? { look: readLook(p.look) } : {}), nods: (Array.isArray(p.nods) ? p.nods : []).slice(0, 4).map((n) => ({ who: text(n?.who, 24), how: text(n?.how, 120) })).filter((n) => n.who && n.how), ...(castOf(p.cast).length ? { cast: castOf(p.cast) } : {}), sections, parts: {} } };
 }
 
 // ---- Parts: what a musician sends back ----
@@ -131,6 +135,7 @@ export function readSong(raw) {
   for (const r of ROLES) if (raw.parts?.[r]) { const p = readPart({ ...raw.parts[r], role: r, songId: m.song.id }, m.song); if (p.ok) m.song.parts[r] = p.part; }
   // Tone changes the visitor made to this song.
   if (raw?.desk) { const d = {}; for (const r of ROLES) { const k = Object.fromEntries(KNOBS.filter((x) => Number.isFinite(raw.desk[r]?.[x])).map((x) => [x, clamp(raw.desk[r][x], 0, 10, 5)])); if (Object.keys(k).length) d[r] = k; } if (Object.keys(d).length) m.song.desk = d; }
+  if (raw?.volume) { const v = Object.fromEntries(ROLES.filter((r) => Number.isFinite(raw.volume[r]) && raw.volume[r] !== 5).map((r) => [r, clamp(raw.volume[r], 0, 10, 5)])); if (Object.keys(v).length) m.song.volume = v; }
   return m;
 }
 

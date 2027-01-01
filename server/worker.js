@@ -17,6 +17,10 @@ async function allow(env, ip) {
   marks.forEach(([, most], i) => { if (Number(seen[i] || 0) >= most) throw new No(i === 2 ? "Too many musicians were made today. Try again tomorrow, or download the website and host it yourself." : "You've made a lot of musicians. Try again later.", 429); });
   await Promise.all(marks.map(([k, , ttl], i) => env.MUSICIANS.put(k, String(Number(seen[i] || 0) + 1), { expirationTtl: ttl })));
 }
+// A deleted musician leaves a note with their name on it. It tells bands that they are gone for good, and keeps anyone else from getting the
+// same address, so an old song never credits somebody new.
+const bury = (env, key, name) => env.MUSICIANS.put("m:" + key, JSON.stringify({ gone: name || key, on: new Date().toISOString().slice(0, 10) }), { metadata: { gone: 1 } });
+const gone = (saved, path) => (path === "index.html" ? new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deleted</title><body style="font:20px/1.5 system-ui,sans-serif;background:#17132a;color:#f4f1ff;margin:0;display:grid;place-items:center;min-height:100vh"><p style="padding:24px">${String(saved.gone).replace(/[^\w ]/g, "")} was deleted by the person who made them.`, { status: 410, headers: { ...OPEN, "content-type": TYPE.html, "cache-control": "no-store" } }) : json({ deleted: true, name: saved.gone, reason: `${saved.gone} was deleted.` }, 410));
 async function create(q, env, url) {
   const card0 = await body(q); let card; try { card = newCard(card0); } catch (e) { throw new No(e.message); } await allow(env, q.headers.get("cf-connecting-ip") || "local");
   // The address comes from the name. Someone else's musician may have it already, so a number is added.
@@ -25,20 +29,20 @@ async function create(q, env, url) {
 }
 async function change(q, env, key, saved) {
   if (!same(await hash(q.headers.get("x-edit-key") || ""), saved.edit)) throw new No("That edit link isn't right for this musician.", 403);
-  if (q.method === "DELETE") { await env.MUSICIANS.delete("m:" + key); return json({ ok: true }); }
+  if (q.method === "DELETE") { await bury(env, key, saved.card.name); return json({ ok: true }); }
   // A first piece comes on its own, and never replaces one. A page that was open before it arrived can't wipe it out either.
-  const b = await body(q), was = saved.card; if (!b || typeof b !== "object") throw new No("That can't be read."); if (b.first) { if (was.showcase) throw new No("They already have a piece.", 409); } else if (b.name !== was.name && !okName(String(b.name || ""))) throw new No(NAMES);
+  const b = await body(q), was = saved.card; if (!b || typeof b !== "object") throw new No("That can't be read."); if (b.first) { if (was.showcase && !b.again) throw new No("They already have a piece.", 409); } else if (b.name !== was.name && !okName(String(b.name || ""))) throw new No(NAMES);
   const card = cleanCard({ ...(b.first ? was : b), showcase: b.showcase || was.showcase, role: saved.card.role, network: saved.card.network }); if (!card) throw new No("That can't be saved."); await env.MUSICIANS.put("m:" + key, JSON.stringify({ ...saved, card }), { metadata: { n: card.name, r: card.role } }); return json({ ok: true });
 }
 // For the person who runs this server.
 async function admin(q, env, name) {
   if (!env.ADMIN_KEY || !same(await hash(q.headers.get("x-admin-key") || ""), await hash(env.ADMIN_KEY))) throw new No("Not allowed.", 403);
-  if (q.method === "DELETE" && name) { await env.MUSICIANS.delete("m:" + name); return json({ ok: true }); }
-  const out = []; let cursor; do { const l = await env.MUSICIANS.list({ prefix: "m:", cursor }); out.push(...l.keys.map((k) => ({ key: k.name.slice(2), name: k.metadata?.n, role: k.metadata?.r }))); cursor = l.list_complete ? null : l.cursor; } while (cursor && out.length < 5000); return json(out);
+  if (q.method === "DELETE" && name) { const was = JSON.parse((await env.MUSICIANS.get("m:" + name)) || "null"); if (was && !was.gone) await bury(env, name, was.card.name); return json({ ok: true }); }
+  const out = []; let cursor; do { const l = await env.MUSICIANS.list({ prefix: "m:", cursor }); out.push(...l.keys.filter((k) => !k.metadata?.gone).map((k) => ({ key: k.name.slice(2), name: k.metadata?.n, role: k.metadata?.r }))); cursor = l.list_complete ? null : l.cursor; } while (cursor && out.length < 5000); return json(out);
 }
 const FILES = Object.fromEntries(Object.entries(INDEX).map(([role, l]) => [role, new Map(l)]));
 async function site(env, key, path, url, q) {
-  const saved = JSON.parse((await env.MUSICIANS.get("m:" + key)) || "null"); if (!saved) return null; if (path === "musician.json") return q.method === "GET" || q.method === "HEAD" ? json(saved.card) : change(q, env, key, saved);
+  const saved = JSON.parse((await env.MUSICIANS.get("m:" + key)) || "null"); if (!saved) return null; if (saved.gone) return gone(saved, path); if (path === "musician.json") return q.method === "GET" || q.method === "HEAD" ? json(saved.card) : change(q, env, key, saved);
   if (q.method !== "GET" && q.method !== "HEAD") throw new No("Not allowed.", 405); const mark = `${key}_${saved.card.role}`, own = path.startsWith(mark) ? "zznewcomer_" + saved.card.role + path.slice(mark.length) : path, from = FILES[saved.card.role].get(own); if (!from) return new Response("Not found", { status: 404, headers: OPEN });
   const a = await env.ASSETS.fetch(new URL("/" + from, url.origin)); if (!a.ok) return new Response("Not found", { status: 404, headers: OPEN }); const ext = path.split(".").pop().toLowerCase(), h = { ...OPEN, "content-type": TYPE[ext] || "application/octet-stream", "cache-control": /^(runtime|fonts)\//.test(path) ? "public, max-age=86400" : "public, max-age=300" };
   if (path === "runtime/sandbox-worker.js") h["content-security-policy"] = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";

@@ -23,3 +23,9 @@ button,input,select,textarea{font:600 16px/1.2 var(--text);color:inherit}button{
 .ticks{display:flex;flex-wrap:wrap;gap:4px 22px;background:var(--raise);border-radius:14px;padding:10px 18px}.ticks .check{font-size:16px}#checked{margin-top:6px;font-size:17px;color:var(--soft)}
 #edit input[type=color]{padding:7px 10px;cursor:pointer}
 #edit .row #remove,#edit #remove{background:transparent;color:var(--soft);text-decoration:underline;text-underline-offset:4px;font-weight:500;padding-inline:6px}
+.how{padding:var(--cell) 0 0}.how h2{font-size:clamp(32px,3.1vw,42px)}.how p{font-size:clamp(20px,1.75vw,25px);line-height:1.5;max-width:58ch;text-wrap:pretty}
+.dev{margin-top:60px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;color:var(--soft);font-size:15px}.dev #chat-open{position:static;box-shadow:none;background:none;color:var(--soft);padding:8px 0;min-height:44px;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px;border-radius:4px;animation:none}.dev .eq{display:none}main{padding-bottom:50px}
+.dev #chat-open #chat-label{display:inline;position:static;width:auto;height:auto;clip-path:none;opacity:1}
+#fresh{margin-top:22px;display:grid;gap:8px}#fresh label{font-weight:600}#fresh input{width:100%;min-height:48px;padding:10px 15px;border:0;border-radius:12px;background:var(--raise);color:var(--ink)}#fresh input::placeholder{color:var(--soft);font-weight:400}#fresh .row{margin-top:2px}#fresh #news{font-size:16px;color:var(--soft);min-height:1.5em}#keepit{background:var(--btn);color:var(--btnink)}#new:disabled{cursor:progress}
+#agent-app .ns-private-note{display:none}
+#fresh #new,#fresh #keepit{margin:0}

@@ -22,26 +22,28 @@ One song takes about 18 AI requests, close to what a free plan allows in a minut
 
 ## Rooms
 
-The home page shows your rehearsal rooms and your musicians. A room holds one song, with its line-up, tone settings and rehearsal, and is saved in your browser. Asking for another song in a room replaces the one there, and "Bring back" returns it. The band leader keeps a separate conversation for each room. Press play on a room's card to hear its song without opening it. Only one room plays at a time, even with several tabs open. The stage lights at the top follow the song: each musician's light comes up when they play. They stay still if your device asks for less motion. "Save this room" inside a room puts it in a file. Settings, behind the gear, saves or loads all your rooms, changes or removes your AI key, and can clear everything from your browser. Musicians stay on their own websites: the home page only keeps links to them, so one musician can be in several rooms, and in other people's bands. Mako, Rook, Cinder and Wren are linked from the start.
+The home page starts with a ten-second demo: the same song with the whole band, and with your part left out. Below it are your songs and your musicians. A room holds one song, with its band, tone settings and rehearsal, and is saved in your browser. Asking for another song in a room replaces the one there, and "Bring back" returns it. The band leader keeps a separate conversation for each room. Press play on a room's card to hear its song without opening it. Only one room plays at a time, even with several tabs open. The stage lights at the top follow the song: each musician's light comes up when they play. They stay still if your device asks for less motion. "Save this room" inside a room puts it in a file. Settings, behind the gear, saves or loads all your rooms, changes or removes your AI key, and can clear everything from your browser. Musicians stay on their own websites: the home page only keeps links to them, so one musician can be in several rooms, and in other people's bands. Mako, Rook, Cinder and Wren are there from the start.
 
-To add another musician, press "Open in Backline" on their page. Backline asks before it links them. You can also press "+ Add someone" under your musicians, then paste a web address or pick someone who is open to any band.
+To add another musician, press "Open in Backline" on their page. Backline asks before it adds them. You can also press "+ Borrow a musician" and paste a web address, or pick someone from the public list.
 
 ## Who it's for
 
-People learning drums, bass, guitar or keys who practise alone. They can ask for a song in the mood they like, slow it to 50%, repeat one section, read their part as tab, and ask the musician's own agent for an easier version. The app cannot hear them play and does not judge them.
+People learning drums, bass, guitar or keys who practise alone. They can ask for a song in the mood they like, slow it down, repeat one section, read their part as tab, and ask the musician's own agent for an easier version. The app cannot hear them play and does not judge them.
 
 ## What you can change
 
 - Metronome: clicks in time with the song, louder on the first beat of each bar. It also works with nothing playing.
-- Tone: every musician on stage has five knobs (drive, bass, mids, treble, room). Changes stay with that song and its share link. The musician's own site keeps its sound, and "Back to ...'s sound" returns to it.
+- Volume: a knob next to each name on stage, for that song only. 5 is how the band mixed it. You can also ask the band leader.
+- Tone: every musician on stage has five knobs (drive, bass, mids, treble, room). Drive runs from fully clean to very dirty, and turning a knob changes the tone without much change in loudness. Changes stay with that song and its share link. The musician's own site keeps its sound, and "Back to ...'s sound" returns to it.
 - Look: the band leader picks a page colour, an accent and one of 20 title fonts for each song. The page works out its own text colours from them, so it stays readable.
 - Name: "Rename song" under the title. The new name goes with the share link and the MIDI file.
 - Tunings: standard, drop D, drop C and drop B. The tab follows the song's tuning.
-- Create a musician: press "+ Add someone" on the home page and describe them in a sentence. The band leader suggests someone, and you can change any line before you press Create. Without an AI key, you can fill in the lines yourself. They get their own website straight away, and you get a private link for editing them later. On this computer their files go in `mine/` and no private link is needed.
+- Create a musician: press "+ Invent a musician" on the home page and describe them in a sentence. The band leader suggests someone, and you can change any line before you press Create. Without an AI key, you can fill in the lines yourself. They get their own website straight away, and you get a private link for editing them later. On this computer their files go in `mine/` and no private link is needed.
 - They stay themselves: you can set how much a musician plays and what they never play, such as fast runs or drum fills. Their own website counts the notes in every part. A part that isn't like them goes back to their agent once, with the reason, and if the second try still isn't, the site takes those notes out.
-- A first piece: if you've added an AI key, a new musician writes a short solo piece as soon as you create them. It costs one or two AI requests. Without a key, press "Ask for a first piece" later.
+- A first piece: if you've added an AI key, a new musician writes a short solo piece as soon as you create them. It costs one or two AI requests. Without a key, press "Ask for a first piece" later. You can ask for a new one the same way.
+- New showcase: on any musician's page, anyone with an AI key can ask for a new solo piece, with an idea if they have one. Only the owner can keep it.
 - Their own colour: the band leader picks one from the description, or it's random. It stays clear of your other musicians' colours, and you can change it.
-- Yours, marked *: musicians you made have an asterisk. If you unlink one, the name stays under your line-up until you bring it back. To get them on another device, paste their private edit link under "+ Add someone". Settings can copy all your edit links at once.
+- Yours, marked *: musicians you made have an asterisk. They are always on your page until you delete them, which takes two presses. Musicians you didn't make can be removed, and added again later. To get them on another device, paste their private edit link under "+ Borrow a musician". Settings can copy all your edit links at once.
 
 ## How it works
 
@@ -56,9 +58,11 @@ People learning drums, bass, guitar or keys who practise alone. They can ask for
 
 The band leader plans the song and calls the musicians' sites. The score travels as private data beside the message, so no model has to copy notes from one agent to another. Each part is checked when it arrives. The page then turns the notes into sound in the browser, without recorded samples.
 
-Each seat in the band is a link to a musician's website, using the runtime's link slots. On the home page a visitor can link or unlink a musician by address. In each rehearsal room they choose who plays, so one musician can be in several rooms. The band leader can only seat musicians the visitor has linked.
+Each seat in the band is a link to a musician's website, using the runtime's link slots. On the home page a visitor can add or remove a musician by address. For a new song the band leader compares all of them, picks one for each instrument and says why. From then on the band in that room is fixed: the leader works with those four, and only the visitor changes who plays.
 
-A musician's owner edits them on the musician's own page, and nobody else sees the form: name, style, likes, refusals, sound and terms. It is all in one file, `musician.json`. On this computer Save writes it for you (and keeps a copy in `saved/`). For a musician made in Backline, Save updates their website if you have the private edit link. The same page can delete them for good. On a site you host yourself, add `#edit` to the address to open the form. Save downloads the file, and nothing changes until you put it on your site.
+A song keeps its own copy of every part, so it still plays after one of its musicians is deleted. The seat then stays open, the part stays as it was, and the visitor chooses who takes over. Musicians are told apart by address, and a deleted one's address is never used again, so a new musician with the same name never gets the credit for an old song.
+
+A musician's owner edits them on the musician's own page, and nobody else sees the form: name, style, likes, refusals, sound and terms. It is all in one file, `musician.json`. On this computer Save writes it for you (and keeps a copy in `saved/`). For a musician made in Backline, Save updates their website if you have the private edit link. The same page can delete them for good, and so can the home page. On a site you host yourself, add `#edit` to the address to open the form. Save downloads the file, and nothing changes until you put it on your site.
 
 Musicians set their own terms. Mako and Cinder don't allow adverts, so the room refuses to publish an advert with them in it.
 

@@ -38,7 +38,7 @@ export class Shelf {
   pack() { return this.ids.map((id) => [id, load(ROOM + id)]).filter(([id, s]) => s?.song && (!READY[id] || this.changed(id, s))).map(([id, s]) => ({ id, ...s })); }
   // One room, for a file of its own.
   one(id) { const s = load(ROOM + id); return s?.song ? { id, ...s } : null; }
-  changed(id, s) { const r = READY[id], plain = (x) => JSON.stringify([x.title, x.tempo, x.feel, x.desk || {}, x.parts]); return !!s.mine || !!s.prev || !!s.chat?.length || plain(s.song) !== plain(readSong(r).song) && plain(s.song) !== plain(readSong({ ...r.after, id: r.id }).song || r); }
+  changed(id, s) { const r = READY[id], plain = (x) => JSON.stringify([x.title, x.tempo, x.feel, x.desk || {}, x.volume || {}, x.parts]); return !!s.mine || !!s.prev || !!s.chat?.length || plain(s.song) !== plain(readSong(r).song) && plain(s.song) !== plain(readSong({ ...r.after, id: r.id }).song || r); }
   unpack(list) {
     this.sync(); const t = { added: 0, same: 0, bad: 0, full: 0 }, here = new Set(this.ids.map((id) => { const s = load(ROOM + id); return s && JSON.stringify(s.song); }));
     for (const x of [...list].reverse()) { const { id: _, ...s } = x || {}, r = s.song && readSong(s.song); if (!r?.ok) { t.bad++; continue; } if (here.has(JSON.stringify(s.song))) { t.same++; continue; } const id = Shelf.id(); if (!this.put(id, s)) { t.full++; break; } this.ids.unshift(id); t.added++; } this.keep(); return t;
