@@ -5,6 +5,9 @@ import { ROLES } from "./score.js";
 import { SITES, STARTERS, REPO } from "./sites.js";
 // Backline's own musicians can always play on a song that is theirs, even when they aren't on the visitor's list. Anyone else has to be added first.
 const OURS = Object.values(SITES);
+// Their cards come with this site, so nobody's website is contacted until the visitor agrees. On this computer they are read from the
+// musicians themselves, so an edit shows up at once.
+let packed = null; const ours = (address) => (local(location) ? null : (packed ||= fetch(new URL("../cards.json", import.meta.url), { cache: "no-cache", signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ((packed = null), {}))).then((all) => cleanCard(all[Object.keys(SITES).find((n) => SITES[n] === address)])));
 export const MOST = 100;
 const KEEP = "backline-band-1", DEAD = "backline-deleted", load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } }, local = (u) => ["localhost", "127.0.0.1"].includes(u.hostname);
 export class Lineup {
@@ -43,6 +46,7 @@ export class Lineup {
   cast(chosen, keep) { for (const r of ROLES) { if (keep && this.picked[r] && this.in(r)) continue; delete this.picked[r]; this.seats[r] = chosen[r] === null ? null : chosen[r] || this.first(r); } this.apply(); this.onSeats(); this.onChange(); }
   // Reads the card a musician publishes on their own site.
   static async read(address) {
+    const mine = OURS.includes(address) && (await ours(address)); if (mine) return structuredClone(mine);
     const u = new URL("musician.json", address), r = await fetch(u, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(8000) }); if (r.status === 410) { const d = await r.json().catch(() => ({})), n = String(d.name || "").replace(/[^\w ]/g, "").slice(0, 24); throw Object.assign(new Error(`${n || "That musician"} was deleted.`), { deleted: true, name_: n }); } if (!r.ok) throw Object.assign(new Error("That site has no musician on it."), { gone: r.status === 404 }); const raw = await r.text(); if (raw.length > 60000) throw new Error("That musician's card is too big."); let c; try { c = cleanCard(JSON.parse(raw)); } catch {} if (!c) throw new Error("That site's musician card can't be read."); return c;
   }
   // Finds the musician at an address, without linking them.

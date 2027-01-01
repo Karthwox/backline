@@ -2,7 +2,11 @@
 
 A band to play with when you don't have one. Every musician is a different website with its own agent, sound and terms. Pick your instrument and they leave your part to you.
 
-## Try it
+**Try it now: https://backline-band.pages.dev**
+
+Two tools built for this project work in any agent project: [Pacer](https://github.com/Karthwox/pacer-llm) runs several agents on a free AI plan, and [Understudy](https://github.com/Karthwox/understudy-llm) is a stand-in model for testing agents without a key.
+
+## Run it yourself
 
 You need Node 22 or later. On Windows, macOS or Linux:
 
