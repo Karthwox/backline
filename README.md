@@ -64,6 +64,7 @@ To have the band write something new, ask for a song and add an AI key. Google A
 
 - Every website's files, runtime, permissions and bridge, the song checks and the hosting server have automated tests. Run them with `npm test`.
 - The challenge's conformance check passes, including on the live site.
+- The live site has written a new song with a real AI model, on a visitor's own key. You can load and play it.
 - The "together" score, which measures timing and not quality, puts the ready-made songs above the same songs with copied, repeated or shifted parts.
 
 Results, commands and known limits are in [docs/evidence.md](docs/evidence.md).

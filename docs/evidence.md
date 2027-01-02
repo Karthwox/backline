@@ -6,7 +6,8 @@ Last updated 2 January 2027. Each row says how to repeat it.
 |---|---|---|
 | The challenge's conformance check, live site | PASS on 1 January 2027, without an AI key. It asked before contacting a partner (P5) and the key went only to the model router (P6) | In a clone of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web): `node conformance/check_site.mjs https://backline-band.pages.dev` |
 | The same check on the home site and Mako, on a computer | PASS for both on 2 January 2027, with the check's scripted model | Run `node start.mjs`, then `node conformance/check_site.mjs http://127.0.0.1:8080 --local-site --scripted-only` |
-| Automated tests | 55 of 55 pass | `npm test` |
+| A new song on the live site, with a real AI model | On 2 January 2027 the live site was set to Google's gemini-3.5-flash-lite, on the visitor's own key. Asked for "Hip hop with a lazy piano and a fat kick", the band leader planned Lazy Afternoon and four musicians wrote their parts, each from its own website. The parts fit 96% together | Load [lazy-afternoon.json](lazy-afternoon.json) in Settings, under Your rooms, to hear it. It names the website each part came from |
+| Automated tests | 56 of 56 pass | `npm test` |
 | The "together" score | Real songs average 94. The same songs with every part copied from the groove get 80, one bar repeated gets 60, and parts shifted in time get 59 | `node tools/test-score.mjs` |
 | A website outside Backline uses Mako | It reads what Mako shares, sends a song and a part it wrote itself, and has the part checked by Mako's site. A bad part is refused with a reason. No AI model is involved | Serve `examples/another-website` from any address and press the button |
 
@@ -33,4 +34,5 @@ Separate Claude Haiku agents planned and played five of the seven ready-made son
 - A musician's likes and dislikes, written in the owner's words, guide the agent but aren't checked. Only the "never" list and how much they play are checked in code. Too many notes get trimmed. A musician who should play a lot is asked once for more, but the site can't invent notes. Backline's own five musicians don't have those two set.
 - "Always allow" skips the question from then on. It is remembered by website address. Musicians that visitors make share one server, so "Always allow" for one of them covers the others.
 - Opening a room, or the list of musicians to borrow, reads the public details of musicians other people made. Their agents still aren't called until you say yes.
+- Small models cut corners. Lazy Afternoon came out with two sections when the band leader is told to write three or four, so the site now asks again if a plan has fewer than three.
 - One new song takes about 18 AI requests, close to what a free plan allows in a minute, so it can pause and carry on.
