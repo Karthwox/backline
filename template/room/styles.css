@@ -222,3 +222,14 @@ body{overflow:clip}
 @media(prefers-reduced-motion:reduce){.drape,#sites summary,#sites::details-content{transition:none}}
 /* The cloth hangs from the rail, so only its lower end drifts. */
 @keyframes sway{0%,100%{rotate:0deg}28%{rotate:calc(var(--side)*var(--lean))}68%{rotate:calc(var(--side)*var(--lean)*-1)}}
+/* Menus: the same rounded panels as everything else. Browsers that can't style an open menu keep their own list, with our arrow on the button. */
+select{appearance:none;cursor:pointer;padding-right:44px!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%)!important;background-position:right 22px top 52%,right 16px top 52%!important;background-size:6px 6px!important;background-repeat:no-repeat!important}select option{background:var(--panel);color:var(--ink2)}
+@supports(appearance:base-select){
+select,select::picker(select){appearance:base-select}select{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;padding-right:16px!important;background-image:none!important}
+select::picker-icon{content:"";width:9px;height:9px;margin:-5px 2px 0 0;border:solid currentColor;border-width:0 2.5px 2.5px 0;rotate:45deg;transition:rotate .3s var(--ease),margin .3s var(--ease)}select:open::picker-icon{rotate:225deg;margin-top:4px}
+select::picker(select){margin:8px 0;padding:6px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);color:var(--ink2);min-width:max(anchor-size(width),11em);max-height:min(340px,60vh);overflow:auto;box-shadow:0 22px 54px -14px rgb(0 0 0/.55);opacity:0;translate:0 -8px;transition:opacity .2s,translate .28s var(--ease),display .28s allow-discrete,overlay .28s allow-discrete}
+select:open::picker(select){opacity:1;translate:0}@starting-style{select:open::picker(select){opacity:0;translate:0 -8px}}
+select option{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;border-radius:11px;background:transparent;color:inherit;font:500 17px/1.25 var(--text);cursor:pointer;transition:background .15s}select option:is(:hover,:focus-visible){background:var(--raise);outline:0}select option:checked{background:var(--btn);color:var(--btnink);font-weight:650}select option:checked:focus-visible{outline:2px solid var(--ink2);outline-offset:-4px}select option::checkmark{order:1;margin-left:auto;content:"✓";font-size:15px}
+}
+#audition select::picker(select){background:#2a2150;color:#f4f1ff;border-color:#5a4c92}#audition select option{font-size:17px}#audition select option:is(:hover,:focus-visible){background:#3f3370}#audition select option:checked{background:var(--me);color:#17132a}#audition select{padding-right:26px!important;background-position:right 12px top 52%,right 6px top 52%!important}@supports(appearance:base-select){#audition select{padding-right:4px!important}}
+@media(max-width:1320px){#audition .pairs{grid-template-columns:minmax(0,1fr)}}
