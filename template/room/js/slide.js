@@ -11,3 +11,8 @@ export function slide(e, on, { ms = 460, then } = {}) {
 export function morph(e, change) {
   if (calm.matches || e.hidden || going.has(e) || !e.animate) return change(); const a = e.offsetHeight; change(); const b = e.offsetHeight; if (Math.abs(a - b) < 2) return; e.classList.add("sliding"); const run = e.animate([{ height: `${a}px` }, { height: `${b}px` }], { duration: 420, easing: "cubic-bezier(.3,.7,.1,1)" }); run.onfinish = run.oncancel = () => { if (!going.has(e)) e.classList.remove("sliding"); };
 }
+// Keeps the top of something in view while it grows at the end of the page. Any scrolling by the visitor stops it.
+export function follow(e, ms = 950) {
+  const to = () => e.getBoundingClientRect().top + scrollY - 20; if (calm.matches) return scrollTo({ top: to(), behavior: "instant" }); const from = scrollY, t0 = performance.now(), stop = new AbortController(); for (const x of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(x, () => stop.abort(), { signal: stop.signal, passive: true });
+  const step = (t) => { if (stop.signal.aborted || !e.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)), ease = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo({ top: from + (to() - from) * ease, behavior: "instant" }); if (k < 1) requestAnimationFrame(step); else stop.abort(); }; requestAnimationFrame(step);
+}

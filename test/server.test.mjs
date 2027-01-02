@@ -1,0 +1,29 @@
+// The server that hosts musicians visitors create. It runs here with its storage in memory.
+import test from "node:test"; import assert from "node:assert/strict"; import path from "node:path"; import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"; import { tmpdir } from "node:os"; import { pathToFileURL } from "node:url";
+import { dist, root } from "./helpers.mjs";
+const ROOM = "https://room.example/", AT = "https://musicians.example", dir = await mkdtemp(path.join(tmpdir(), "backline-")), file = path.join(dir, "worker.mjs");
+await writeFile(file, (await readFile(path.join(root, "server/worker.js"), "utf8")).replace(/import INDEX from "[^"]+";/, `const INDEX = ${await readFile(path.join(dist, "musicians/index.json"), "utf8")};`).replace(/from "\.\.\/shared\/([\w.]+)"/g, (_, f) => `from ${JSON.stringify(pathToFileURL(path.join(root, "shared", f)).href)}`));
+const worker = (await import(pathToFileURL(file))).default; test.after(() => rm(dir, { recursive: true, force: true }));
+function server() {
+  const kept = new Map(), env = { ROOM, ADMIN_KEY: "only-for-this-test", MUSICIANS: { get: async (k) => kept.get(k) ?? null, put: async (k, v) => void kept.set(k, v), list: async ({ prefix }) => ({ keys: [...kept.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) }, ASSETS: { fetch: async (u) => readFile(path.join(dist, "musicians", new URL(u).pathname)).then((b) => new Response(b), () => new Response("", { status: 404 })) } };
+  return { kept, call: (at, method = "GET", body, headers = {}) => worker.fetch(new Request(at.startsWith("http") ? at : AT + at, { method, headers: { origin: new URL(ROOM).origin, ...headers }, body: body && JSON.stringify(body) }), env) };
+}
+const TIDE = { name: "Tide", role: "bass", line: "Slow water.", style: "Long round notes with lots of space.", likes: "Slow songs", wont: "Play slap" };
+test("a new musician gets a working website at an address of their own", async () => {
+  const s = server(), r = await s.call("/api/musicians", "POST", TIDE), made = await r.json(); assert.equal(r.status, 201); assert.equal(made.address, AT + "/tide/");
+  const page = await s.call("/tide/"); assert.equal(page.status, 200); assert.match(await page.text(), /Tide/);
+  const net = await (await s.call("/tide/tide_bass.network.json")).json(); assert.match(net.tools[0].instructions, /Tide/); assert.ok(![...s.kept.values()].some((v) => v.includes(made.edit)), "the private edit key is never stored as it is");
+});
+test("only the private edit link can change or delete a musician", async () => {
+  const s = server(), { edit } = await (await s.call("/api/musicians", "POST", TIDE)).json(), at = "/tide/musician.json"; assert.equal((await s.call(at, "PUT", TIDE, { "x-edit-key": "wrong" })).status, 403); assert.equal((await s.call(at, "DELETE", null, { "x-edit-key": "wrong" })).status, 403);
+  assert.equal((await s.call(at, "PUT", { ...TIDE, line: "Deep water." }, { "x-edit-key": edit })).status, 200); assert.equal((await (await s.call(at)).json()).line, "Deep water.");
+});
+test("a deleted musician's address is never given to anyone else", async () => {
+  const s = server(), { edit } = await (await s.call("/api/musicians", "POST", TIDE)).json(); await s.call("/tide/musician.json", "DELETE", null, { "x-edit-key": edit }); assert.equal((await s.call("/tide/")).status, 410);
+  assert.equal((await (await s.call("/api/musicians", "POST", TIDE)).json()).address, AT + "/tide2/");
+});
+test("musicians can't be made from other websites, or without limit", async () => {
+  const s = server(); assert.equal((await s.call("/api/musicians", "POST", TIDE, { origin: "https://elsewhere.example" })).status, 403);
+  const all = []; for (let i = 0; i < 7; i++) all.push((await s.call("/api/musicians", "POST", TIDE)).status); assert.deepEqual(all, [201, 201, 201, 201, 201, 201, 429]);
+});
+test("the admin list needs the admin key", async () => { const s = server(); assert.equal((await s.call("/api/musicians")).status, 403); assert.equal((await s.call("/api/musicians", "GET", null, { "x-admin-key": "only-for-this-test" })).status, 200); });

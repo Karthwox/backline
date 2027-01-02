@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A website that borrows Mako</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap;background:#eee;padding:1rem}</style>
+<h1>A website that borrows Mako</h1>
+<p>This page is not part of Backline. It asks Mako's website what it shares, who Mako is, and to check a bass part against a song. It needs no AI key, because this page wrote the part itself. Serve this folder from any address and press the button.</p>
+<button id="ask">Ask Mako</button><pre id="out" role="status"></pre>
+<script type="module">
+const MAKO = new URLSearchParams(location.search).get("at") || "https://backline-mako.pages.dev/";
+document.getElementById("ask").onclick = async () => {
+  const say = (t) => (document.getElementById("out").textContent += t + "\n");
+  // The challenge's runtime has a client for a site's action bridge. Mako's own copy will do.
+  const { ActionBridgeClient } = await import(MAKO + "runtime/action-transport.js"), mako = new ActionBridgeClient(MAKO + "bridge/action-bridge.html");
+  await mako.connect();
+  const actions = await mako.request("catalog"); say("Shares: " + actions.map((a) => a.name).join(", "));
+  const call = (name, args, slyData = {}) => mako.request("execute", { name, args, slyData, requestId: crypto.randomUUID() });
+  const me = await call("about_me", {}); say("Who: " + JSON.stringify(me.about_you.name) + ", " + me.about_you.how_you_play);
+  // The song travels as private data, and the checked part comes back the same way.
+  const score = { id: "my-song", title: "My song", key: "E", mode: "minor", tempo: 100, feel: "straight", tuning: "standard", sections: [{ name: "Verse", bars: 4, energy: 0.5, chords: ["Em", "C"], groove: "x...x...x.x.x..." }], parts: {} };
+  const part = { sections: [{ name: "Verse", bars: ["1 . . . 1 . . . 5 . 5 . 8 . . ."] }], say: "Four bars, lots of room.", notes: [] };
+  const r = await call("play_part", part, { score }); say("Checked: " + r.ok + ". " + r.heard.join(" ")); say("Came back as private data: " + Object.keys(r.sly_data).join(", "));
+  const bad = await call("play_part", { ...part, sections: [{ name: "Verse", bars: ["la la la"] }] }, { score }); say("A bad part: " + bad.ok + ". " + bad.reason);
+  mako.dispose();
+};
+</script></html>

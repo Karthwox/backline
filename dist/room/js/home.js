@@ -3,7 +3,7 @@ import { ROLES, loudness } from "./score.js";
 import { Lineup } from "./lineup.js";
 import { lookOf } from "./look.js"; import { EXAMPLES } from "./examples.js";
 import { stage, SPOTS, STAGE_SIZE, icon } from "./icons.js";
-import { Player } from "./engine.js"; import { Lights } from "./lights.js"; import { Bill, soloOf } from "./bill.js"; import { REPO } from "./sites.js"; import { slide } from "./slide.js"; import { Reel, LANES } from "./reel.js"; import { PLAYERS } from "./players.js";
+import { Player } from "./engine.js"; import { Lights } from "./lights.js"; import { Bill, soloOf } from "./bill.js"; import { REPO } from "./sites.js"; import { slide, follow } from "./slide.js"; import { Reel, LANES } from "./reel.js"; import { PLAYERS } from "./players.js";
 const $ = (id) => document.getElementById(id), el = (t, x, p = {}) => { const e = document.createElement(t); if (x != null) e.textContent = x; return Object.assign(e, p); };
 const LABEL = { drums: "Drums", bass: "Bass", guitar: "Guitar", keys: "Keys" };
 const EDITS = "backline-edits";
@@ -23,6 +23,7 @@ export class Home {
     if (!room.shelf.you && !matchMedia("(prefers-reduced-motion:reduce)").matches) Object.keys(SPOTS).forEach((r, i) => { setTimeout(() => !room.shelf.you && g(r).classList.add("hint"), 700 + i * 170); setTimeout(() => g(r).classList.remove("hint"), 1150 + i * 170); });
     if (!room.shelf.lasts) $("saved-where").textContent = "The ready-made ones don't need an AI key. This browser won't let Backline save songs, so yours last until you close the page.";
     $("demo-play").onclick = () => (this.on === "demo" ? this.hush() : this.hear("demo")); $("demo-play").onpointerenter = $("demo-play").onfocus = () => this.warm("demo"); $("demo-out").onclick = () => this.leave(!this.out); this.reel = new Reel($("demo-notes"), DEMO, START, INK);
+    $("sites").addEventListener("toggle", (e) => e.newState === "open" && follow($("sites")));
     $("undo").onclick = () => { room.shelf.undo(); this.gone(""); this.rooms(); }; $("refill").onclick = () => { room.shelf.refill(); this.rooms(); };
     $("saverooms").onclick = () => this.save(); $("loadrooms").onclick = () => $("roomfile").click(); $("roomfile").onchange = async (e) => { const f = e.target.files[0]; if (f) $("filed").textContent = await this.load(f); e.target.value = ""; };
     this.out = false; this.here = []; this.bill = new Bill(this); const { band } = room;
