@@ -4,7 +4,7 @@ import INDEX from "../dist/musicians/index.json";
 import { newCard, keyOf } from "../shared/starter.js";
 import { cleanCard, okName, NAMES } from "../shared/card.js";
 const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", hocon: "text/plain; charset=utf-8", txt: "text/plain; charset=utf-8", wasm: "application/wasm", woff2: "font/woff2", svg: "image/svg+xml" };
-const OPEN = { "access-control-allow-origin": "*", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" }, TAKEN = new Set(["api", "admin", "assets", "s", "www", "backline", "public", "mako", "rook", "juniper", "cinder", "wren", "robots", "favicon"]);
+const OPEN = { "access-control-allow-origin": "*", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
 const FEW = { hour: 6, day: 15, all: 150 }, BIG = 60000, DAY = 86400;
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""), hash = async (t) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 const same = (a, b) => { if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -23,8 +23,9 @@ const bury = (env, key, name) => env.MUSICIANS.put("m:" + key, JSON.stringify({ 
 const gone = (saved, path) => (path === "index.html" ? new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deleted</title><body style="font:20px/1.5 system-ui,sans-serif;background:#17132a;color:#f4f1ff;margin:0;display:grid;place-items:center;min-height:100vh"><p style="padding:24px">${String(saved.gone).replace(/[^\w ]/g, "")} was deleted by the person who made them.`, { status: 410, headers: { ...OPEN, "content-type": TYPE.html, "cache-control": "no-store" } }) : json({ deleted: true, name: saved.gone, reason: `${saved.gone} was deleted.` }, 410));
 async function create(q, env, url) {
   const card0 = await body(q); let card; try { card = newCard(card0); } catch (e) { throw new No(e.message); } await allow(env, q.headers.get("cf-connecting-ip") || "local");
-  // The address comes from the name. Someone else's musician may have it already, so a number is added.
-  const base = keyOf(card.name).slice(0, 24); let key = base; for (let i = 2; TAKEN.has(key) || (await env.MUSICIANS.get("m:" + key)); i++) { if (i > 40) throw new No("That name is very popular. Pick another."); key = base + i; }
+  // The address is the name and three random characters. The storage can't check and write in one step, so if two people picked the same name
+  // at the same moment, a plain name could give both the same address.
+  const base = keyOf(card.name).slice(0, 24), tag = () => [...crypto.getRandomValues(new Uint8Array(3))].map((b) => "23456789abcdefghjkmnpqrstuvwxyzz"[b % 32]).join(""); let key = `${base}_${tag()}`; for (let i = 0; await env.MUSICIANS.get("m:" + key); i++) { if (i > 40) throw new No("That name is very popular. Pick another."); key = `${base}_${tag()}`; }
   const edit = hex(crypto.getRandomValues(new Uint8Array(18))); card.network = `${key}_${card.role}`; await env.MUSICIANS.put("m:" + key, JSON.stringify({ card, edit: await hash(edit), made: new Date().toISOString().slice(0, 10) }), { metadata: { n: card.name, r: card.role } }); return json({ address: `${url.origin}/${key}/`, edit, card }, 201);
 }
 async function change(q, env, key, saved) {

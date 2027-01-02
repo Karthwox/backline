@@ -10,7 +10,7 @@ Live: **https://backline-band.pages.dev** (no AI key or sign-up needed to try it
 
 ## The problem
 
-Plenty of people learning drums, bass, guitar or keys have nobody to play with. In [Fender's 2018 survey](https://www.fender.com/newsroom/271667-guitar-isn-t-dead-research-shows-learning-to-play-helps-us-live-better-lives/) of 500 beginning and aspiring guitar players, 46% wanted to make music with others. A backing track can't give you a song in the mood you want, or an easier part when you ask.
+Plenty of people learning drums, bass, guitar or keys have nobody to play with. In [Fender's 2018 survey](https://www.fender.com/newsroom/271667-guitar-isn-t-dead-research-shows-learning-to-play-helps-us-live-better-lives/) of 500 beginning and aspiring guitar players, 46% wanted to make music with others. A backing track usually can't give you a song in the mood you want, or an easier part when you ask.
 
 With Backline you describe a mood, four musicians write a song, and the one who plays your instrument leaves that part to you, with the tab on screen. You can slow it down, repeat a section, or ask that musician for an easier version.
 
@@ -23,7 +23,7 @@ Real musicians are separate people with their own taste, and they belong to nobo
 ```mermaid
 flowchart LR
   you([You]) -->|a mood| leader[Band leader<br>backline-band.pages.dev]
-  leader -->|asks before each call| you
+  leader -->|asks first| you
   leader -->|score, as private data| mako[Mako, bass<br>backline-mako.pages.dev]
   leader --> rook[Rook, drums<br>backline-rook.pages.dev]
   leader --> cinder[Cinder, guitar<br>backline-cinder.pages.dev]
@@ -42,8 +42,8 @@ flowchart LR
 | **Consent**: the visitor is asked before the band leader calls a musician's website | the runtime's own consent card |
 | **Callable by any site**: each musician shares four read-only actions through its **action bridge** | `template/musician/bridge/bridge-actions.js` |
 | **Checked twice in code**, for format and fit with the song: by the musician's site when the part is written, and by Backline's when it arrives | `makePart` and `readPart` in `shared/score.js`, `addParts` in `template/room/js/room.js` |
-| **Agents are held to what they say**: if a musician agrees to a change in rehearsal and sends the same notes, their site sends the part back once | `held` in `template/musician/part-action.js` |
-| **Owners set limits that code enforces**: how much a musician plays, and what it never plays. Backline also refuses to publish a song as an advert if someone in it doesn't allow adverts | `shared/manner.js`, `checkPublish` in `template/room/js/room.js` |
+| **Agents are checked on what they say**: if a musician agrees to a change in rehearsal and nothing in the part changed, their site sends it back once | `held` in `template/musician/part-action.js` |
+| **Owners set limits that code enforces**: what a musician never plays, and the most it plays in a bar. Backline also refuses to publish a song as an advert if someone in it doesn't allow adverts | `shared/manner.js`, `checkPublish` in `template/room/js/room.js` |
 
 Musicians that visitors make are agentic websites too. They share one server and each has its own path on it (`server/`).
 
@@ -51,10 +51,10 @@ Musicians that visitors make are agentic websites too. They share one server and
 
 1. Open https://backline-band.pages.dev and press an instrument.
 2. Open **Iron Chorus**, which the agents wrote, and press Play. Your part is silent and its tab is on screen.
-3. Back on the home page, press **Watch a recording of the band writing a song**. It replays a session recorded during development: separate agents planning and writing one song.
+3. Back on the home page, press **Watch a recording of the band writing a song**. It replays a session recorded during development: separate agents planned and wrote one song, each with only its own site's instructions. They ran outside the live site.
 4. Under Your musicians, press **Invent a musician** and fill in the lines yourself. They get a website straight away.
 
-To have the band write something new, ask for a song and add a key from any provider. Google AI Studio has a free plan. The key stays in your browser.
+To have the band write something new, ask for a song and add an AI key. Google AI Studio has a free plan, and most providers with an OpenAI-style API work. Easier parts, rehearsals and musicians designed for you need a key too. The key stays in your browser.
 
 ![Playing bass along with Iron Monsoon, with the tab on screen](docs/images/play-along.png)
 
@@ -88,7 +88,7 @@ const me = await mako.request("execute", { name: "about_me", args: {}, slyData: 
 - [**Understudy**](https://github.com/Karthwox/understudy-llm) is a stand-in AI model that follows a script. For anyone who wants to test agents for free and get the same result every time.
 - `tools/new-musician.mjs` makes a complete website for a musician of your own, to host anywhere.
 
-Pacer and Understudy work in any agent project. None of the three has dependencies.
+Pacer and Understudy work with any agents that use an OpenAI-style chat API. None of the three has dependencies.
 
 ## Run it yourself
 

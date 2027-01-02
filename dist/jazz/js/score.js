@@ -2,7 +2,7 @@ import { readLook } from "./look.js";
 // The shared language of the band. The room and every musician's site use this same file:
 // it checks plans and parts, describes a song in words an agent can read, and turns parts into notes.
 export const STEPS = 16;
-import { shaken, technique } from "./tab.js"; import { mannerOf, obey, HIGH } from "./manner.js";
+import { shaken, technique } from "./tab.js"; import { mannerOf, obey, HIGH, tame } from "./manner.js";
 export const ROLES = ["drums", "bass", "guitar", "keys"];
 export const TUNINGS = { standard: [28, 40], "drop D": [26, 38], "drop C": [24, 36], "drop B": [23, 35] };
 export const lowest = (song, role) => (TUNINGS[song?.tuning] || TUNINGS["drop D"])[role === "bass" ? 0 : 1];
@@ -35,7 +35,7 @@ const castOf = (l) => (Array.isArray(l) ? l : []).slice(0, 4).map((n) => ({ who:
 export const loudness = (v = 5) => (v <= 5 ? (v / 5) ** 1.6 : 1 + ((v - 5) / 5) * 0.9);
 export function makeSong(p, id) {
   if (!p || !Array.isArray(p.sections) || !p.sections.length) return no("Give at least one section.");
-  if (!(p.key in PC)) return no("key must be a note name such as D or F#.");
+  if (typeof p.key !== "string" || !Object.hasOwn(PC, p.key)) return no("key must be a note name such as D or F#.");
   const names = new Set(), sections = [];
   for (const s of p.sections.slice(0, 5)) {
     const chords = (Array.isArray(s.chords) ? s.chords : []).slice(0, 4).map(chord);
@@ -153,7 +153,8 @@ export function voicing(c, centre, prev) {
   return best;
 }
 // What the musician wrote, with nothing added.
-export function plainNotes(song, part, i) {
+export const plainNotes = (song, part, i) => tame(part?.role, part?.manner, song.tempo, written(song, part, i));
+function written(song, part, i) {
   const sec = song.sections[i], p = part?.sections[i]; if (!sec || !p || p.rest) return [];
   const g = 0.72 + 0.28 * sec.energy;
   if (p.abs) { const out = []; for (let b = 0; b < sec.bars; b += 2) for (const n of p.abs) out.push({ ...n, s: n.s + b * STEPS, v: g * (n.d === "hat" || n.d === "ride" ? 0.7 : 1), ...(part.role === "guitar" ? { set: [n.p] } : part.role === "keys" ? { k: "piano", tune: true } : {}) }); return out.filter((n) => n.s < sec.bars * STEPS); }
@@ -185,10 +186,11 @@ export function joinAt(song, i) {
   const d = b.energy - a.energy; return d > 0.1 ? "build" : d < -0.1 ? "fall" : "fill";
 }
 const MODES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10] };
-function walk(song, to, n, up) { const set = new Set((MODES[song.mode] || MODES.minor).map((x) => (x + PC[song.key]) % 12)), out = []; let p = to; while (out.length < n) { p += up ? -1 : 1; if (set.has(near(p, 12))) out.unshift(p); } return out; }
+function walk(song, to, n, up) { const set = new Set((Object.hasOwn(MODES, song.mode) ? MODES[song.mode] : MODES.minor).map((x) => (x + PC[song.key]) % 12)), out = []; let p = to; while (out.length < n) { p += up ? -1 : 1; if (set.has(near(p, 12))) out.unshift(p); } return out; }
 // A drummer who never plays fills or toms doesn't get them from the joins between sections either.
 const r0 = (part) => part?.role === "drums" && !!part.manner?.never?.some((x) => x === "fills" || x === "toms");
-export function notesFor(song, part, i) {
+export const notesFor = (song, part, i) => tame(part?.role, part?.manner, song.tempo, joined(song, part, i));
+function joined(song, part, i) {
   let out = plainNotes(song, part, i); const N = song.sections.length, sec = song.sections[i], p = part?.sections[i]; if (!sec || !p || p.abs) return out;
   const shy = r0(part), j = shy && ["build", "fill"].includes(joinAt(song, i)) ? "none" : joinAt(song, i), came = song.once && i === 0 ? "none" : joinAt(song, near(i - 1, N)), end = sec.bars * STEPS, k = near(i + 1, N), later = part.sections[k], nextOn = later && !later.rest, g = 0.72 + 0.28 * sec.energy, r = part.role;
   const cut = (from) => { out = out.filter((n) => n.s < from).map((n) => (n.l && n.s + n.l > from ? { ...n, l: from - n.s } : n)); };

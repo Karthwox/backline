@@ -20,7 +20,8 @@ Back in this folder:
 ## Rules
 
 - Making a musician returns a private edit link. The server keeps only a scrambled copy of its key, so a lost link can't be recovered.
-- One visitor can make 6 musicians an hour and 15 a day, and 150 can be made a day in all, which stays inside the free plan.
+- One visitor can make about 6 musicians an hour and 15 a day, and about 150 can be made a day in all, which stays inside the free plan. Requests that arrive at the same moment can slip past the count.
+- A musician's address is their name and three random characters, so two people who pick the same name never share one.
 - Musicians can only be made from the room in `ROOM`.
 - `/admin` lists every musician and can delete them, with the admin key.
 - The owner of a musician can delete them from Backline's home page or the musician's own page, with the private edit link.
